@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HeRoommate: encuentra compañero de piso entre superhéroes y villanos. Datos de la Superhero API.">
+  <title>HeRoommate · Encuentra compañero de piso entre superhéroes</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+  <!-- Tipografías: Bangers (títulos) y Montserrat (textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Montserrat:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Librería de terceros 1: AOS (animaciones al hacer scroll) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+
+  <!-- Modo oscuro: se aplica antes de pintar para que no parpadee -->
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("heroommate-theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("theme-dark");
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- Hoja de estilos propia -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Enlace para saltar al contenido (accesibilidad con teclado) -->
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ===================== CABECERA FIJA ===================== -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="logo" href="#inicio" aria-label="HeRoommate, ir al inicio">
+        <img src="img/logo.svg" alt="" width="40" height="40">
+        <span>HeRoommate</span>
+      </a>
+
+
+      <nav class="main-nav" id="main-nav" aria-label="Menú principal">
+        <ul>
+          <li><a href="#inicio" class="is-active">Inicio</a></li>
+          <li><a href="#swipe">Hacer swipe</a></li>
+          <li><a href="#explorar">Explorar</a></li>
+          <li><a href="#matches">Mis matches <span class="badge" id="match-count">0</span></a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Tu personaje: al pulsarlo puedes cambiarlo -->
+        <button class="user-chip" id="user-chip" type="button" hidden aria-label="Ver tu ficha de personalidad">
+          <img src="img/sin-imagen.svg" alt="" width="36" height="36">
+          <span class="user-chip-text">Tú: <strong id="user-chip-name">…</strong></span>
+        </button>
+
+        <!-- Interruptor de modo oscuro (jQuery) -->
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activar modo oscuro">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+
+        <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú">
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===================== 1 · INICIO ===================== -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-text" data-aos="fade-right">
+          <p class="eyebrow">Compañeros de piso con superpoderes</p>
+          <h1 id="hero-title">¿Buscas piso con <span class="hl">Storm</span>? <span class="hero-sub">(Adiós calefacción)</span></h1>
+          <p class="typed-line" aria-live="off">
+            <span class="sr-only">Encuentra un compi que </span>
+            <span id="typed" aria-hidden="true"></span>
+          </p>
+          <div class="hero-actions">
+            <a href="#swipe" class="btn btn-primary btn-lg">Empezar a deslizar</a>
+            <a href="#explorar" class="btn btn-ghost">Ver todos los inquilinos</a>
+          </div>
+        </div>
+
+        <figure class="hero-figure" data-aos="zoom-in" data-aos-delay="150">
+          <div class="comic-frame">
+            <img id="hero-img" src="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/638-storm.jpg" alt="Storm, de los X-Men, con el pelo blanco" width="480" height="640">
+            <span class="burst" id="storm-compat" aria-hidden="true">¡98%!</span>
+            <span class="sticker" aria-hidden="true">Sin fianza · Wifi incluido</span>
+          </div>
+          <figcaption>Storm · Marvel Comics · <em>controla el clima, olvídate del aire acondicionado</em></figcaption>
+        </figure>
+      </div>
+    </section>
+
+
+    <!-- Cinta animada decorativa (solo CSS) -->
+    <div class="ticker-wrap ticker-yellow" aria-hidden="true">
+      <div class="ticker">
+        <div class="ticker-track">
+          <span>¡Desliza!</span><span>¡Zas!</span><span>Sin fianza</span><span>¡Pow!</span><span>Wifi incluido</span><span>¡Boom!</span><span>Villanos bajo tu responsabilidad</span><span>¡Match!</span><span>¡Desliza!</span><span>¡Zas!</span><span>Sin fianza</span><span>¡Pow!</span><span>Wifi incluido</span><span>¡Boom!</span><span>Villanos bajo tu responsabilidad</span><span>¡Match!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 2 · SWIPE ===================== -->
+    <section class="section section-swipe" id="swipe" aria-labelledby="swipe-title">
+      <div class="container">
+        <header class="section-head" data-aos="fade-up">
+          <h2 id="swipe-title">Desliza y encuentra compi</h2>
+        </header>
+
+        <form class="swipe-filter" id="swipe-filter" data-aos="fade-up">
+          <label for="swipe-alignment">Busco a alguien…</label>
+          <select id="swipe-alignment" name="alignment">
+            <option value="all">de cualquier bando</option>
+            <option value="good">heroico (bando bueno)</option>
+            <option value="neutral">neutral (ni fu ni fa)</option>
+            <option value="bad">villano (bajo tu responsabilidad)</option>
+          </select>
+        </form>
+
+        <div class="swipe-area">
+          <!-- Aquí JavaScript pinta: estado de carga, error o la tarjeta -->
+          <div class="swipe-deck" id="swipe-deck" aria-live="polite"></div>
+
+          <div class="swipe-actions" id="swipe-actions">
+            <button type="button" class="round-btn round-btn-no" id="btn-reject" aria-label="Rechazar">
+              <span aria-hidden="true">✕</span><span class="round-label">Rechazar</span>
+            </button>
+            <button type="button" class="round-btn round-btn-info" id="btn-info" aria-label="Ver información">
+              <span aria-hidden="true">i</span><span class="round-label">Info</span>
+            </button>
+            <button type="button" class="round-btn round-btn-yes" id="btn-match" aria-label="Dar like">
+              <span aria-hidden="true">♥</span><span class="round-label">Like</span>
+            </button>
+          </div>
+          <p class="swipe-help">Arrastra la tarjeta o usa las flechas del teclado: <kbd>←</kbd> rechazar · <kbd>↑</kbd> info · <kbd>→</kbd> like</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3 · EXPLORAR ===================== -->
+    <section class="section section-explore" id="explorar" aria-labelledby="explore-title">
+      <div class="container">
+        <header class="section-head" data-aos="fade-up">
+          <h2 id="explore-title">Explorar inquilinos</h2>
+          <p>Busca por nombre, filtra por editorial y ordena como quieras.</p>
+        </header>
+
+        <form class="search-form" id="search-form" novalidate data-aos="fade-up">
+          <div class="field field-search">
+            <label for="search-name">Buscar por nombre</label>
+            <input type="search" id="search-name" name="name" placeholder="Ej.: Batman, Storm, Joker…" autocomplete="off">
+            <p class="field-error" id="search-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="search-publisher">Editorial</label>
+            <select id="search-publisher" name="publisher">
+              <option value="all">Todas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="search-order">Ordenar</label>
+            <select id="search-order" name="order">
+              <option value="az">Nombre A-Z</option>
+              <option value="za">Nombre Z-A</option>
+              <option value="compat">Más compatibles</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <!-- Pestañas por bando (jQuery) -->
+        <div class="tabs" role="group" aria-label="Filtrar por bando">
+          <button type="button" class="tab is-active" aria-pressed="true" data-alignment="all">Todos</button>
+          <button type="button" class="tab" aria-pressed="false" data-alignment="good">Héroes</button>
+          <button type="button" class="tab" aria-pressed="false" data-alignment="neutral">Neutrales</button>
+          <button type="button" class="tab" aria-pressed="false" data-alignment="bad">Villanos</button>
+        </div>
+
+        <p class="results-info" id="results-info" aria-live="polite"></p>
+
+        <!-- Rejilla de tarjetas generada desde JavaScript -->
+        <div class="card-grid" id="explore-grid"></div>
+
+        <div class="load-more-wrap">
+          <button type="button" class="btn btn-secondary" id="btn-load-more" hidden>Cargar más</button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Cinta animada decorativa (solo CSS) -->
+    <div class="ticker-wrap ticker-dark" aria-hidden="true">
+      <div class="ticker">
+        <div class="ticker-track">
+          <span>Héroes</span><span>★</span><span>Villanos</span><span>★</span><span>Neutrales</span><span>★</span><span>Compis con superpoderes</span><span>★</span><span>Héroes</span><span>★</span><span>Villanos</span><span>★</span><span>Neutrales</span><span>★</span><span>Compis con superpoderes</span><span>★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 4 · MIS MATCHES ===================== -->
+    <section class="section section-matches" id="matches" aria-labelledby="matches-title">
+      <div class="container">
+        <header class="section-head" data-aos="fade-up">
+          <h2 id="matches-title">Tus matches</h2>
+          <p>Se guardan en este navegador, así que puedes volver cuando quieras.</p>
+        </header>
+
+        <div class="matches-empty" id="matches-empty">
+          <img src="img/sin-matches.svg" alt="" width="120" height="120">
+          <p>Aún no tienes matches. <a href="#swipe">¡Ve a deslizar!</a></p>
+        </div>
+
+        <div class="match-grid" id="matches-grid"></div>
+
+        <div class="load-more-wrap">
+          <button type="button" class="btn btn-ghost" id="btn-clear-matches" hidden>Empezar de cero</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5 · FAQ ===================== -->
+    <section class="section section-faq" id="faq" aria-labelledby="faq-title">
+      <div class="container container-narrow">
+        <header class="section-head" data-aos="fade-up">
+          <h2 id="faq-title">Preguntas frecuentes</h2>
+        </header>
+
+        <div class="accordion" id="faq-accordion">
+          <div class="accordion-item" data-aos="fade-up">
+            <h3>
+              <button type="button" class="accordion-btn" aria-expanded="false" aria-controls="faq-1" id="faq-1-btn">
+                ¿Cómo se calcula la compatibilidad?
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div class="accordion-panel" id="faq-1" role="region" aria-labelledby="faq-1-btn">
+              <p>Comparamos <strong>tu personaje</strong> (el que eliges al entrar) con cada inquilino usando las 6 estadísticas que da la API: inteligencia, fuerza, velocidad, durabilidad, poder y combate.</p>
+              <ul>
+                <li>Cuanto más se parecen vuestras estadísticas, más parecido es vuestro ritmo de vida y más compatibles sois.</li>
+                <li>Si sois del mismo bando, sumáis 10 puntos.</li>
+                <li>Si uno es héroe y el otro villano, restáis 30 puntos.</li>
+              </ul>
+              <p>El resultado va de 1 a 99 %. Si cambias de personaje, cambian todas las compatibilidades.</p>
+              <p>¿Y tu personaje? Si haces el test al entrar, cada respuesta suma puntos a una estadística (o elige bando) y te toca el personaje de la API que más se parece a ese perfil. También puedes buscarlo a mano o al azar. El test solo se hace al registrarte: después, tocando tu usuario en la cabecera ves tu ficha de personalidad y desde ahí puedes cambiar de personaje.</p>
+              <p>Cuando hacéis match se desbloquea su ficha completa: apariencia, trabajo, dónde vive, grupos y familia, con vuestras estadísticas comparadas.</p>
+              <p>Ojo: un like no siempre es match. El personaje también decide, y cuanto más compatibles seáis, más fácil es que diga que sí.</p>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-aos="fade-up">
+            <h3>
+              <button type="button" class="accordion-btn" aria-expanded="false" aria-controls="faq-2" id="faq-2-btn">
+                ¿Puedo compartir piso con un villano?
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div class="accordion-panel" id="faq-2" role="region" aria-labelledby="faq-2-btn">
+              <p>Poder, puedes. En el selector «Busco a alguien…» elige «villano» y te saldrán solo ellos. Eso sí, su compatibilidad baja 20 puntos: nadie quiere un Joker que no friega los platos.</p>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-aos="fade-up">
+            <h3>
+              <button type="button" class="accordion-btn" aria-expanded="false" aria-controls="faq-3" id="faq-3-btn">
+                ¿De dónde salen los datos?
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+            </h3>
+            <div class="accordion-panel" id="faq-3" role="region" aria-labelledby="faq-3-btn">
+              <p>De la <a href="https://akabab.github.io/superhero-api/api/" target="_blank" rel="noopener">Superhero API</a> de akabab, una API pública y gratuita con más de 500 personajes. Usamos dos peticiones:</p>
+              <ul>
+                <li><code>/all.json</code>: el listado general (nombre, imagen, editorial, bando y estadísticas).</li>
+                <li><code>/biography/{id}.json</code> y <code>/powerstats/{id}.json</code>: la ficha completa cuando pulsas «Info».</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== PIE ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-logo">HeRoommate</p>
+      <p>HeRoommate · Proyecto DWA 2026/27 · Datos: <a href="https://akabab.github.io/superhero-api/api/" target="_blank" rel="noopener">Superhero API</a></p>
+      <a href="#inicio" class="back-to-top" id="back-to-top" aria-label="Volver arriba">↑</a>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL DE DETALLE ===================== -->
+  <div class="modal" id="detail-modal" hidden>
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button type="button" class="modal-close" data-close-modal aria-label="Cerrar ficha">✕</button>
+      <div class="modal-body" id="modal-body">
+        <!-- Contenido generado desde JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ELIGE TU USUARIO ===================== -->
+  <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
+    <div class="picker-inner">
+      <button type="button" class="modal-close picker-close" id="picker-close" aria-label="Cerrar y seguir con tu personaje" hidden>✕</button>
+      <p class="picker-logo"><img src="img/logo.svg" alt="" width="72" height="72"> HeRoommate</p>
+      <h2 class="picker-title" id="picker-title">Elige tu usuario</h2>
+      <p class="picker-intro">¿Quién eres tú? Responde 6 preguntas y te asignamos el personaje que más se parece a ti. Si ya lo tienes claro, búscalo o deja que el azar decida.</p>
+
+      <div class="tabs picker-modes" role="group" aria-label="Cómo quieres elegir tu personaje">
+        <button type="button" class="tab is-active" aria-pressed="true" data-picker-mode="test">Hacer el test</button>
+        <button type="button" class="tab" aria-pressed="false" data-picker-mode="search">Buscar o al azar</button>
+      </div>
+
+      <!-- Test de personalidad: una pregunta cada vez (se rellena desde JavaScript) -->
+      <div class="picker-test" id="picker-test">
+        <p class="test-progress" id="test-progress">Pregunta 1 de 6</p>
+        <div class="test-bar" aria-hidden="true"><span id="test-bar"></span></div>
+        <div class="test-question" id="test-question" aria-live="polite"></div>
+        <button type="button" class="btn btn-ghost btn-small" id="btn-test-back" hidden>← Anterior</button>
+      </div>
+
+      <!-- Personaje elegido o asignado (se rellena desde JavaScript) -->
+      <div class="picker-chosen" id="picker-chosen" hidden></div>
+
+      <!-- Búsqueda a mano o al azar -->
+      <div class="picker-manual" id="picker-manual" hidden>
+        <form class="picker-search" id="picker-form" novalidate>
+          <label class="sr-only" for="picker-name">Busca tu personaje</label>
+          <input type="search" id="picker-name" placeholder="Busca tu personaje: Spider-Man, Joker…" autocomplete="off">
+          <button type="button" class="random-btn" id="btn-random" aria-label="Elegir un personaje al azar">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 3l1.4 2.4c1.2 2 2.6 3 4.8 3H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.3M21 7h-3.5c-1.4 0-2.5.4-3.4 1.3M21 7l-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+
+        <div class="tabs picker-tabs" role="group" aria-label="Filtrar por bando">
+          <button type="button" class="tab is-active" aria-pressed="true" data-picker-alignment="all">Todos</button>
+          <button type="button" class="tab" aria-pressed="false" data-picker-alignment="good">Héroes</button>
+          <button type="button" class="tab" aria-pressed="false" data-picker-alignment="neutral">Neutrales</button>
+          <button type="button" class="tab" aria-pressed="false" data-picker-alignment="bad">Villanos</button>
+        </div>
+
+        <!-- Resultados de la búsqueda (se rellenan desde JavaScript) -->
+        <div class="picker-results" id="picker-results" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CELEBRACIÓN DE MATCH ===================== -->
+  <div class="match-modal" id="match-modal" hidden>
+    <div class="modal-overlay" data-close-match></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="match-box" role="dialog" aria-modal="true" aria-labelledby="match-title" aria-describedby="match-text">
+      <p class="match-title" id="match-title">¡Es un match!</p>
+      <div class="match-photo" id="match-photo"></div>
+      <p class="match-text" id="match-text"></p>
+      <ul class="reasons match-reasons" id="match-reasons"></ul>
+      <div class="match-actions">
+        <button type="button" class="btn btn-secondary" id="btn-match-detail">Ver su ficha completa</button>
+        <button type="button" class="btn btn-primary" id="btn-keep-swiping" data-close-match>Seguir deslizando</button>
+        <a href="#matches" class="btn btn-secondary" id="btn-go-matches">Ver mis matches</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <!-- jQuery desde CDN (obligatorio) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <!-- Librería de terceros 1: AOS -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <!-- Librería de terceros 2: Typed.js (texto que se escribe solo) -->
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
+
+  <!-- Código propio -->
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-label="Personaje sin imagen">
+  <rect width="200" height="260" fill="#bbd3eb"/>
+  <circle cx="100" cy="95" r="42" fill="#2c4257"/>
+  <path d="M28 240c6-55 36-82 72-82s66 27 72 82z" fill="#2c4257"/>
+  <path d="M68 88h64v18H68z" fill="#181c24"/>
+  <circle cx="84" cy="97" r="5" fill="#fff"/><circle cx="116" cy="97" r="5" fill="#fff"/>
+  <text x="100" y="40" font-family="Impact, sans-serif" font-size="26" text-anchor="middle" fill="#181c24">?</text>
+</svg>
