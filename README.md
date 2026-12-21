@@ -5,7 +5,7 @@ Proyecto final de Diseño Web Avanzado (DWA 2026/27) · Datos: [Superhero API](h
 
 - **Web publicada:** https://parri17.github.io/heroommate/
 - **Repositorio:** https://github.com/parri17/heroommate
-- **Integrantes:** Nombre 1, Nombre 2, Nombre 3 *(completar)*
+- **Integrantes:** Paula, Juanita, Ángela y Patricia.
 
 ## Estructura
 
